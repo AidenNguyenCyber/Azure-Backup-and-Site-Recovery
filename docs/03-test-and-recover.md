@@ -8,7 +8,7 @@ I first ran an isolated test while the source stayed available, cleaned up that 
 
 I ran this exercise on December 10, 2026, following The Logical Read's AZ-104 Handout 2, *Test, Recover, and Monitor*, exercises 1–8. The workload was one Windows/IIS server. Stopping that VM simulated a workload outage; it did not reproduce an Azure regional outage.
 
-## Know which copy you are checking
+## Identify the source and recovery copies
 
 The Windows guest name remained `VM1`. I used the Azure region, NIC network, and original VM power state to tell the copies apart.
 

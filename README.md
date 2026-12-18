@@ -20,17 +20,17 @@ This project brings together my Azure Backup foundation lab and the longer Conto
 
 The first two rows are from the introductory `az104-10-vm0` lab, where the backup and replication setup were still in progress at the time of capture. The completed website recovery used the separate `VM1` deployment below and recovered through ASR, without restoring that introductory backup.
 
-## Read the project
+## Detailed implementation guides
 
-| Guide | What it covers |
+| Document | Contents |
 |---|---|
-| [1. Backup foundations](docs/01-backup-foundations.md) | VM and vault deployment, retention settings, a backup policy, an on-demand job, diagnostics, and introductory regional replication. |
-| [2. Prepare the ASR workload](docs/02-asr-setup.md) | All nine setup exercises: networks, IIS, vault, cache, monitoring, replication, and readiness checks. |
-| [3. Test and recover the website](docs/03-test-and-recover.md) | The original drill and failover sequence, marker verification, manual endpoint configuration, commit, and the optional failback procedure. |
-| [4. Monitor and clean up](docs/04-monitoring-and-cleanup.md) | Job results, five monitoring queries, storage archives, diagnostics troubleshooting, and teardown. |
-| [5. Prepare a better next drill](docs/05-prepared-failover-review.md) | The later design review: reserve public IPs, prepare subnet security, verify ASR network assignments, and use queries that match the selected log format. |
+| [1. Azure Backup setup and verification](docs/01-backup-foundations.md) | Configure VM backup, vault policy and retention, start the backup job, and inspect its recorded status. |
+| [2. Site Recovery setup and replication](docs/02-asr-setup.md) | Configure the Contoso IIS server, recovery networks, vault, replication, monitoring, and readiness checks. |
+| [3. Test failover and production recovery](docs/03-test-and-recover.md) | Run the isolated recovery drill, verify the restored website, perform production failover, and commit the recovery. |
+| [4. Recovery monitoring and cleanup](docs/04-monitoring-and-cleanup.md) | Interpret recovery jobs and KQL queries, troubleshoot diagnostics, and remove lab resources safely. |
+| [5. Future failover improvements (design only)](docs/05-prepared-failover-review.md) | Proposed networking and monitoring improvements for another drill; these changes were not deployed in the recorded run. |
 
-For a quick review, start with the results below and the [recovery walkthrough](docs/03-test-and-recover.md). For a repeat lab, follow the numbered guides and use the actual names from your own subscription.
+For interview review, read the results above and the [test failover and recovery guide](docs/03-test-and-recover.md). To reproduce the lab, start at Guide 1 and use resource names from your own subscription.
 
 ## Contoso environment
 
@@ -83,7 +83,7 @@ The selected actual-failover point was crash-consistent and covered the single r
 
 ## Recovery planning
 
-The recovery VM still needed a usable client path after it booted. I added the West US 2 public IP and checked HTTP access before committing. That experience led to the [prepared-failover review](docs/05-prepared-failover-review.md): create the recovery networking in advance, save the test and actual-failover assignments, then verify that ASR attaches them automatically in a fresh run.
+The recovery VM still needed a usable client path after it booted. I added the West US 2 public IP and checked HTTP access before committing. That experience led to the [future failover design review](docs/05-prepared-failover-review.md): create the recovery networking in advance, save the test and actual-failover assignments, then verify that ASR attaches them automatically in a fresh run.
 
 My run used `ASR-ResourceSpecific` for dedicated tables and `ASR-Legacy` for the six legacy categories. A later handout proposed a single setting using `AzureDiagnostics`. I included that option in the review with its matching query, but have not tried it in another run.
 
@@ -94,7 +94,7 @@ My run used `ASR-ResourceSpecific` for dedicated tables and `ASR-Legacy` for the
 | [Install-ContosoIis.ps1](scripts/Install-ContosoIis.ps1) | Original setup commands, formatted as a reusable script. Run on the disposable source Windows VM through Run Command or an elevated PowerShell session. Installs IIS and replaces the sample home page. |
 | [New-RecoveryMarker.ps1](scripts/New-RecoveryMarker.ps1) | Original marker commands. Run on the source before the drill; each run replaces the marker file and sample page with a new timestamp. Keep the recorded value for comparison. |
 | [Test-RecoveredWorkload.ps1](scripts/Test-RecoveredWorkload.ps1) | Added read-only helper combining the manual service, HTTP, marker, and subnet checks. Requires the expected marker and subnet prefix; it does not change the workload. |
-| [queries](queries) | Five queries from the original monitoring workflow and a separate jobs query for the later `AzureDiagnostics` design. The monitoring guide explains the table modes and time filters. |
+| [Recovery monitoring queries](queries) | Five queries from the original monitoring workflow and a separate jobs query for the later `AzureDiagnostics` design. The monitoring guide explains the table modes and time filters. |
 
 Example for a local PowerShell session on the recovered VM, after saving the helper there:
 
@@ -104,7 +104,7 @@ Example for a local PowerShell session on the recovered VM, after saving the hel
     -ExpectedIPv4Prefix '10.20.1.'
 ```
 
-Use the marker from your own run. Use `10.30.1.` for the test subnet. For portal Run Command, the [recovery guide](docs/03-test-and-recover.md) includes the original validation block without parameters. Local checks still need the separate portal region/source-state check and an external browser request.
+Use the marker from your own run. Use `10.30.1.` for the test subnet. For portal Run Command, the [test failover and recovery guide](docs/03-test-and-recover.md) includes the original validation block without parameters. Local checks still need the separate portal region/source-state check and an external browser request.
 
 The IIS and marker scripts contain the commands used in the lab. The combined validation helper has had a static review only and has not been runtime-tested. I have not rerun these files against Azure.
 

@@ -204,7 +204,7 @@ Before continuing, open the replicated item's details and check all of the follo
 - The separate `VNet-ASR-Test` exists for the drill.
 - The two diagnostic settings, selected cache, and any generated resource groups are recorded.
 
-### The warning captured before recovery
+### Recovery readiness warning
 
 ![Replication readiness warning after VM1 was powered back on](../images/05-asr-readiness-warning.webp)
 

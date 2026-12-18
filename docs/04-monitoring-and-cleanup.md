@@ -271,7 +271,7 @@ No rows for the four groups means those names are absent from the selected subsc
 
 Stopping a VM is not complete cleanup: disks and other retained resources can remain. Cost reporting can also lag behind deletion. Keep the resource inventory and deletion results as the immediate cleanup record.
 
-## What I would check on the next run
+## Additional checks for a future recovery drill
 
 - Save job IDs and exported query results alongside the screenshots so the same operation is easy to correlate across the vault, workspace, and archive.
 - Record the last successful client request before shutdown and the first after recovery if I want to measure client downtime.

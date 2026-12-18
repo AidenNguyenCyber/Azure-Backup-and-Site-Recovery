@@ -133,7 +133,7 @@ The handout estimates 10–15 minutes for enabling replication. That is a planni
 
 The health and status columns answer different questions. I could see that Azure listed the VM and reported healthy replication at that moment, while **Enabling protection** showed that setup was still underway. Before a drill, I would wait for protection to complete, inspect a recent processed recovery point, and resolve any blocking readiness issues.
 
-## Continue to application recovery
+## Next: configure Site Recovery for the IIS workload
 
 The individual job stages explain the progress behind the overall status: the snapshot had finished, while the vault transfer and replication setup were still running. In the next exercise, I took a separate Contoso IIS VM through replication, an isolated test, regional failover, and checks of the recovered server and application.
 

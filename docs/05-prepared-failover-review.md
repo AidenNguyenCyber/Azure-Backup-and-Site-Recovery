@@ -1,4 +1,4 @@
-# Prepare the endpoint before the next failover
+# Future failover improvements: design review
 
 [Back to the project](../README.md) · [Original recovery run](03-test-and-recover.md) · [Monitoring and cleanup](04-monitoring-and-cleanup.md)
 
@@ -6,7 +6,7 @@ The December 10 run recovered the IIS application and its data. It also exposed 
 
 These are the changes I plan to test in another run. I configured the endpoint manually during the first recovery; next I want to check whether ASR attaches both reserved IPs automatically.
 
-## What changes in the revised procedure
+## Proposed changes to the recovery procedure
 
 | Area | Original run or handout | Proposed next-run design |
 |---|---|---|
@@ -138,6 +138,6 @@ Get-AzNetworkSecurityGroup |
 
 A blank `AttachedTo` value identifies an unassociated address. Check its resource ID, owner, and purpose before removing it; the address may be another workload's reserved standby endpoint. A name search containing only `ASR` can also miss `pip-VM1-Test`, so compare against the recorded inventory.
 
-## Next validation
+## Validation needed before adopting this design
 
 The application and marker recovered in the first run, and the public site worked once I configured the endpoint. Next, I want to repeat the drill and actual lab failover with both IP mappings prepared. I would check that ASR attaches each reserved IP and that my workstation reaches the correct marker before making any manual network changes.
