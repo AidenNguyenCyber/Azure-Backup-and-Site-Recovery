@@ -180,7 +180,7 @@ After checking the recovered data and external access, I selected **Commit**. Th
 
 Commit removes the earlier available recovery points for this failover, so **Change recovery point** must be considered before that decision. Commit also does not enable reverse replication by itself. Microsoft's [failover and reprotection procedure](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback) treats reprotection as a separate operation after commitment.
 
-## What the job times establish
+## Recovery job timing
 
 The original `ASRJobs` records show these completed operations:
 
@@ -212,8 +212,8 @@ To continue a repeat lab:
 
 Microsoft's [Azure VM failback tutorial](https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failback) covers the return direction. The second marker and the second client check are necessary for a useful failback exercise; a completed reprotection job alone would only establish replication setup.
 
-## What I took from the exercise
+## Recovery checks and next steps
 
-Seeing the original marker from my workstation while the source VM was stopped gave me confidence that I was using the recovered copy. I checked the service, private IP, local response, public endpoint, and job results together before committing.
+My workstation received the original marker while the source VM was stopped. Before committing, I checked the recovered service, private IP, local response, public endpoint, and job results together.
 
-The main improvement was also clear: prepare and test the recovery endpoint before taking the source offline. That is the focus of the [next design review](05-prepared-failover-review.md).
+For the next drill, I plan to prepare and test the recovery endpoint before taking the source offline. The [next design review](05-prepared-failover-review.md) covers those changes.

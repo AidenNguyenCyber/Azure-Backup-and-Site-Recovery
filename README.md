@@ -6,9 +6,9 @@ I recovered a Windows Server IIS website from East US to West US 2 with Azure Si
 
 This project brings together my Azure Backup foundation lab and the longer Contoso recovery exercise. The guides include the setup, commands, screenshots, troubleshooting, monitoring queries, and cleanup steps so I can repeat the work and explain the decisions behind it.
 
-## Recorded results
+## Results
 
-| Work | Result recorded in the lab |
+| Work | Result |
 |---|---|
 | Azure Backup foundation | Configured VM protection and started an on-demand backup. The captured job shows a completed snapshot and a transfer to the vault still in progress. |
 | Initial replication exercise | Enabled replication for `az104-10-vm0`. Its capture shows **Healthy / Enabling protection**. |
@@ -81,7 +81,7 @@ The selected actual-failover point was crash-consistent and covered the single r
 
 **148 seconds was the ASR failover job duration.** Public-IP configuration, HTTP access checks, and workstation validation happened afterward. I did not capture the continuous client requests needed to calculate end-to-end downtime. The one-minute RPO displayed during the drill was an earlier portal reading, separate from the later cutover.
 
-## What I learned from the recovery
+## Recovery planning
 
 The recovery VM still needed a usable client path after it booted. I added the West US 2 public IP and checked HTTP access before committing. That experience led to the [prepared-failover review](docs/05-prepared-failover-review.md): create the recovery networking in advance, save the test and actual-failover assignments, then verify that ASR attaches them automatically in a fresh run.
 

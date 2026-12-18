@@ -2,18 +2,18 @@
 
 [Back to the project](../README.md) · [Continue to the Contoso ASR setup](02-asr-setup.md)
 
-I started with the AZ-104 data protection lab to learn what Azure reports while a VM backup and a replication setup are running. I protected `az104-10-vm0`, started an on-demand backup, and enabled replication to a second region. I followed each stage as it ran. The snapshot completed before the transfer to the vault, and replication showed a healthy indicator while protection was still being enabled.
+In the initial AZ-104 data protection deployment, I protected `az104-10-vm0`, started an on-demand backup, and enabled replication to a second region. I followed the backup job and replication status as they progressed. The snapshot completed before the transfer to the vault, and replication showed a healthy indicator while protection was still being enabled.
 
 This was a separate deployment from the Contoso `VM1` recovery exercise in the rest of this repository. The two screenshots here show work in progress. They do not record a completed backup, a restore, or a finished recovery drill for `az104-10-vm0`.
 
-## What I was trying to protect against
+## Recovery scenarios
 
 | Situation | Recovery approach to practice | Validation I would need |
 |---|---|---|
 | A file or application dataset is deleted or damaged | Azure Backup, using an appropriate earlier recovery point | Restore the required data and check its contents |
 | The region hosting a VM becomes unavailable | Azure Site Recovery, once replication and recovery networking are ready | Recover the VM in the second region and test the application |
 
-The exercises cover both services because they address different recovery needs. A configured policy or a healthy status is useful evidence of setup, while a restore or failover test answers whether the workload can actually be recovered. Microsoft describes the backup configuration and on-demand job workflow in [Back up an Azure VM](https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-first-look-arm).
+The exercises cover both services because they address different recovery needs. After configuring protection, a restore or failover test checks whether the workload can be recovered and used. Microsoft describes the backup configuration and on-demand job workflow in [Back up an Azure VM](https://learn.microsoft.com/en-us/azure/backup/backup-azure-vms-first-look-arm).
 
 ## Lab inventory and the region difference
 
@@ -77,7 +77,7 @@ To follow a job without waiting for midnight, select **Backup now**. Review the 
 | Retain Backup Till | The retention date selected for this on-demand backup |
 | Soft-delete retention | The recovery window for supported deleted backup data |
 
-I found this distinction easier to remember by asking two questions: “Which copy am I looking at?” and “Which operation set its retention?”
+When checking retention, identify the copy being retained and the operation that created it. The scheduled policy, on-demand backup, snapshot, and soft-delete settings can each specify a different period.
 
 ## 4. Export diagnostics from the vault
 
@@ -93,7 +93,7 @@ Return to the **vault**, open **Monitoring → Diagnostic settings**, and add a 
 
 Choose **Archive to a storage account**, select the account, and save. The lab called the setting Logs and Metrics to storage, but my notes only list the log categories above. An additional metrics selection is not shown.
 
-I also kept the navigation correction from the lab: if the page says **Diagnostic settings (classic)** and its header is the storage account, reopen the Recovery Services vault from the portal search. The vault produces these resource logs; the storage account is their destination. For a regional resource, its diagnostic storage destination must be in the same region, as described in [Azure Monitor diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings).
+If the page says **Diagnostic settings (classic)** and its header is the storage account, reopen the Recovery Services vault from the portal search and use its diagnostic settings. The vault produces these resource logs; the storage account is their destination. For a regional resource, its diagnostic storage destination must be in the same region, as described in [Azure Monitor diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings).
 
 ## 5. Read the backup job stages
 
@@ -108,7 +108,7 @@ Open `az104-rsv-region1` → **Monitoring → Backup Jobs**. Find the **Backup**
 | Transfer data to vault | In progress; elapsed `00:05:26` at capture |
 | Validate Backup | Not started |
 
-This capture demonstrates that the snapshot stage succeeded and the transfer stage had started. It does not establish that the whole job completed. The elapsed transfer time is also not its final duration.
+The snapshot had completed, while the transfer was still running. The overall job result and final transfer duration are not shown.
 
 For a repeat run, refresh this job until the overall status becomes **Completed**, then inspect the available recovery point. A restore test would be a further exercise: select a suitable recovery point, restore the intended data or VM, and validate the recovered contents. I did not capture those later checks in this lab.
 
@@ -133,8 +133,8 @@ The handout estimates 10–15 minutes for enabling replication. That is a planni
 
 The health and status columns answer different questions. I could see that Azure listed the VM and reported healthy replication at that moment, while **Enabling protection** showed that setup was still underway. Before a drill, I would wait for protection to complete, inspect a recent processed recovery point, and resolve any blocking readiness issues.
 
-## What I took into the next exercise
+## Continue to application recovery
 
-I learned to check the individual job stages along with the overall status. The snapshot had finished, but the vault transfer and replication setup were still in progress. The next exercise carries the recovery process further: a separate Contoso IIS VM is replicated, tested on an isolated network, failed over to another region, and checked at both the guest and application levels.
+The individual job stages explain the progress behind the overall status: the snapshot had finished, while the vault transfer and replication setup were still running. In the next exercise, I took a separate Contoso IIS VM through replication, an isolated test, regional failover, and checks of the recovered server and application.
 
 [Continue to the Contoso ASR setup](02-asr-setup.md).

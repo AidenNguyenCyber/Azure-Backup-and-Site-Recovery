@@ -26,7 +26,7 @@ The six selections in `ASR-Legacy` were:
 - `AzureSiteRecoveryReplicationDataUploadRate`
 - `AzureSiteRecoveryProtectedDiskDataChurn`
 
-The names matter here. `AzureSiteRecoveryJobs` is the diagnostic category; `ASRJobs` is the dedicated query table. `ASRReplicatedItems` is the dedicated item-details category and table. `AzureSiteRecoveryReplicatedItems` is a separate legacy category. I kept the category selections separate between the two settings so the same category was not deliberately sent twice to the same destination. Microsoft's [supported vault log categories](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-recoveryservices-vaults-logs) provide the category-to-table mapping.
+`AzureSiteRecoveryJobs` is the diagnostic category; `ASRJobs` is the dedicated query table. `ASRReplicatedItems` is the dedicated item-details category and table. `AzureSiteRecoveryReplicatedItems` is a separate legacy category. I split the categories between the two settings to avoid duplicate exports to the same destination. Microsoft's [supported vault log categories](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-recoveryservices-vaults-logs) provide the category-to-table mapping.
 
 The cache account has a different job. It stages replicated disk changes in the source region. I inspected the **diagnostic archive account**, `asrdiagln1209`, for exported logs; I did not use the cache account as a log destination.
 
@@ -50,7 +50,7 @@ The workspace and storage account are two destinations selected on the vault. Th
 
 ## 3. Run the original five queries
 
-Open **LAW-ASR-Lab → Logs**, switch to **KQL mode**, and confirm the query scope. In my portal session, I turned off Agent mode before using the query editor. Use the actual vault name if a repeat deployment has a student suffix.
+Open **LAW-ASR-Lab → Logs**, switch to **KQL mode**, and confirm the query scope. In my portal session, I turned off Agent mode before using the query editor. Use the actual vault name if the deployment includes an assigned suffix.
 
 Run each query separately. The job screenshot below shows my December 10 results; the other queries are available for further checks. I reviewed their fields against the documented schemas but have not rerun these files in a live workspace.
 
@@ -185,7 +185,7 @@ Here the result column is `ResultType`, whereas the resource-specific query uses
 
 ## 5. Finish recovery operations before removing protection
 
-My final vault capture shows no remaining replicated items. The full decommissioning procedure below also checks the VMs, storage, networking, and monitoring resources; the empty replicated-items list by itself does not establish that every resource was deleted.
+My final vault capture shows no remaining replicated items. Full decommissioning also requires checking the VMs, storage, networking, and monitoring resources. The procedure below covers those remaining checks.
 
 ![The lab vault after replicated items were removed](../images/13-replication-cleanup.webp)
 
@@ -212,7 +212,7 @@ Return to the vault overview and select **Delete**. Review its dependency check.
 
 ## 7. Delete the lab groups and account for leftovers
 
-Inspect each resource group before deleting it. Use the actual student-suffixed names if they differ from this record. Remove a group only when all of its contents belong to this disposable lab.
+Inspect each resource group before deleting it. Use the actual resource names, including any assigned suffixes. Remove a group only when all of its contents belong to this disposable lab.
 
 | Resource group | Resources to account for |
 |---|---|
@@ -278,4 +278,4 @@ Stopping a VM is not complete cleanup: disks and other retained resources can re
 - Capture the final group and resource inventory after teardown, in addition to the empty replicated-items page.
 - Keep the chosen diagnostic table mode in the setup notes so the next query starts with the correct table and fields.
 
-In this run, the four recovery operations completed, the application and marker checks passed, and the final screenshot showed the replicated item removed. On the next run, I would add the timing and final resource-inventory checks above.
+The four recovery operations completed, the application and marker checks passed, and the replicated item was removed. A future run would add continuous client timing and a final resource inventory.

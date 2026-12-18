@@ -2,7 +2,7 @@
 
 [Back to the project](../README.md) · [Backup foundations](01-backup-foundations.md) · [Test and recover](03-test-and-recover.md)
 
-I deployed a small IIS site on `VM1` in East US, then configured Azure Site Recovery to replicate the VM to West US 2. The website gave me something concrete to test after recovery: the server name, an original-region label, and a creation timestamp stored on the replicated disk. The later recovery exercise added a data marker to the file and website.
+I deployed a small IIS site on `VM1` in East US, then configured Azure Site Recovery to replicate the VM to West US 2. The page displayed the server name, an original-region label, and a creation timestamp stored on the replicated disk. I could check those values after recovery. The later recovery exercise added a data marker to the file and website.
 
 On December 9, the deployment showed **Healthy / Enabling protection**. I checked readiness and recovery points before the December 10 drill. The tables below show the settings I used and the alternatives suggested for repeating the lab.
 
@@ -52,7 +52,7 @@ Create an Azure VM with the following settings. The table includes my deployed s
 | Public inbound ports during creation | None |
 | Backup and Site Recovery during VM creation | Left off; Site Recovery is configured later |
 
-Create your own local administrator credentials and keep them outside the repository. Review the deployment, create the VM, and confirm it is running. If the image or size is unavailable, check a supported replacement and record the change. The settings above describe this exercise's deployment choices, rather than a general production baseline.
+Create your own local administrator credentials and keep them outside the repository. Review the deployment, create the VM, and confirm it is running. If the image or size is unavailable, check a supported replacement and record the change. These settings were chosen for the lab.
 
 The actual NIC showed private IP **`10.10.1.4`** and an attached NSG named **`VM1-nsg`**. The repeat handout offers `nsg-VM1-EastUS` as a fallback name if an NSG needs to be created; it is not the name shown in the recorded deployment.
 
@@ -159,11 +159,11 @@ Choose **Azure diagnostics** as the destination table mode and select these six 
 | Azure Site Recovery Replication Data Upload Rate | `AzureSiteRecoveryReplicationDataUploadRate` |
 | Azure Site Recovery Protected Disk Data Churn | `AzureSiteRecoveryProtectedDiskDataChurn` |
 
-These categories use `AzureDiagnostics`. Open each saved setting to check the exact categories, mode, workspace, and archive account; the list screenshot confirms the two setting names and destinations, but its summary does not show every checkbox.
+These categories use `AzureDiagnostics`. The list shows the two setting names and destinations. Open each setting to check its categories, table mode, workspace, and archive account.
 
 Leave **AllMetrics** clear for this ASR exercise. Microsoft states that the vault namespace's automatically collected metrics are for Azure Backup; ASR uses resource logs and its portal health/RPO views. Job records arrive after jobs complete, while `ASRReplicatedItems` receives a daily snapshot. Tables are created when records arrive, and some selected legacy categories may have no rows for this workload. An empty result alone is not a replication failure. These details are documented in the [ASR monitoring reference](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-site-recovery-reference).
 
-The later prepared-failover review proposes a different, single-setting design. That alternative is in [Prepared failover review](05-prepared-failover-review.md). I used the two settings above for this run.
+The [prepared failover review](05-prepared-failover-review.md) describes a single-setting alternative for a future run. This run used the two settings above.
 
 ## 6. Enable replication for VM1
 

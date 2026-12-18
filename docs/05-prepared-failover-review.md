@@ -12,7 +12,7 @@ These are the changes I plan to test in another run. I configured the endpoint m
 |---|---|---|
 | Public endpoint | Configure the recovery endpoint after failover | Reserve distinct test and recovery IPs in advance and save both ASR mappings |
 | Network security | Original guide permits HTTP from `Any` at a NIC NSG | Apply an NSG to each web subnet and permit HTTP from the workstation's current public IPv4 `/32` |
-| Test validation | Check IIS and the marker locally on the test VM | Also browse to the reserved test IP and prove ASR attached it automatically |
+| Test validation | Check IIS and the marker locally on the test VM | Also browse to the reserved test IP and confirm that ASR attached it automatically |
 | Actual failover | Validate after manual network setup | Verify the saved recovery endpoint works before commit, with no manual IP attachment |
 | Diagnostics | Two settings: resource-specific tables plus legacy categories | An alternative single `ASR-Diagnostics` setting in Azure diagnostics table mode |
 | Drill cleanup | Inspect manually added temporary resources | Retain the prepared test network, subnet NSG, and reserved IP for another drill |
@@ -106,7 +106,7 @@ The proposed revised handout described eight queries covering discovery, categor
 
 `ASRReplicatedItems` is the dedicated daily item snapshot table. `AzureSiteRecoveryReplicatedItems` is a different log category. Likewise, counts of raw diagnostic records are not automatically counts of distinct jobs. Microsoft documents the [ASR log categories and tables](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-site-recovery-reference) and [Log Analytics configuration](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-log-analytics).
 
-## Other settings called out in the review
+## Additional settings for a new deployment
 
 The revised handout also changes these defaults for a fresh deployment. My original server used the settings in the setup guide.
 
@@ -136,8 +136,8 @@ Get-AzNetworkSecurityGroup |
     Select-Object Name, ResourceGroupName, Location
 ```
 
-A blank `AttachedTo` value identifies an unassociated address, not a deletion decision. Check its resource ID, owner, and purpose; it may be another workload's reserved standby endpoint. A name search containing only `ASR` can also miss `pip-VM1-Test`, so compare against the recorded inventory.
+A blank `AttachedTo` value identifies an unassociated address. Check its resource ID, owner, and purpose before removing it; the address may be another workload's reserved standby endpoint. A name search containing only `ASR` can also miss `pip-VM1-Test`, so compare against the recorded inventory.
 
-## What I want to test next
+## Next validation
 
 The application and marker recovered in the first run, and the public site worked once I configured the endpoint. Next, I want to repeat the drill and actual lab failover with both IP mappings prepared. I would check that ASR attaches each reserved IP and that my workstation reaches the correct marker before making any manual network changes.
