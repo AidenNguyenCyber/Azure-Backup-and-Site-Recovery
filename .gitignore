@@ -1,0 +1,11 @@
+Thumbs.db
+.DS_Store
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.publishsettings
+*.publishsettings.xml
+private/
+local-results/

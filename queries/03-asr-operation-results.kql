@@ -1,0 +1,6 @@
+ASRJobs
+| where TimeGenerated > ago(24h)
+| where VaultName =~ "RSV-ASR-Lab"
+| summarize Jobs = count() by OperationName, Status
+| order by Jobs desc
+| render barchart

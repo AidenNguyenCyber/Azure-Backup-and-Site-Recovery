@@ -1,0 +1,7 @@
+ASRJobs
+| where TimeGenerated > ago(24h)
+| where VaultName =~ "RSV-ASR-Lab"
+| project TimeGenerated, OperationName, Status,
+          ReplicatedItemFriendlyName, DurationMs
+| order by TimeGenerated desc
+| take 50

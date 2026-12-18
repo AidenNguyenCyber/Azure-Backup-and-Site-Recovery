@@ -1,0 +1,7 @@
+AzureDiagnostics
+| where TimeGenerated > ago(24h)
+| where ResourceProvider =~ "MICROSOFT.RECOVERYSERVICES"
+| where Resource =~ "RSV-ASR-Lab"
+| where Category startswith "AzureSiteRecovery"
+| summarize Records = count() by Category
+| order by Records desc

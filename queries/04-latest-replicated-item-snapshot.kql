@@ -1,0 +1,7 @@
+ASRReplicatedItems
+| where TimeGenerated > ago(7d)
+| where VaultName =~ "RSV-ASR-Lab"
+| summarize arg_max(TimeGenerated, *) by ReplicatedItemUniqueId
+| project TimeGenerated, ReplicatedItemFriendlyName,
+          ActiveLocation, ReplicationStatus, FailoverReadiness,
+          IRProgressPercentage

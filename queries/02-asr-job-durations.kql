@@ -1,0 +1,6 @@
+ASRJobs
+| where TimeGenerated > ago(24h)
+| where VaultName =~ "RSV-ASR-Lab"
+| extend DurationMinutes = round(todouble(DurationMs) / 60000.0, 2)
+| project TimeGenerated, OperationName, Status, DurationMinutes
+| order by TimeGenerated desc
