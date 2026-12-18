@@ -4,7 +4,7 @@
 
 I recovered a Windows Server IIS website from East US to West US 2 with Azure Site Recovery. After stopping the source VM, I checked the recovered server, configured its public endpoint, and opened the site from my workstation. The file on disk and the web page both contained the same marker I had written before the outage.
 
-This project brings together my Azure Backup foundation lab and the longer Contoso recovery exercise. The guides include the setup, commands, screenshots, troubleshooting, monitoring queries, and cleanup steps so I can repeat the work and explain the decisions behind it.
+The repository combines an Azure Backup foundation lab with the Contoso Site Recovery exercise. Separate guides document configuration, test results, troubleshooting, monitoring queries, and cleanup.
 
 ## Results
 

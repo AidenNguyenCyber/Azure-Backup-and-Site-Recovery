@@ -4,7 +4,7 @@
 
 The December 10 run recovered the IIS application and its data. It also exposed work that I had left until after the source was down: assigning the recovery public IP and making the HTTP path usable.
 
-These are the changes I plan to test in another run. I configured the endpoint manually during the first recovery; next I want to check whether ASR attaches both reserved IPs automatically.
+These changes are proposed for a follow-up test. I configured the recovery endpoint manually in the original run; the next drill would test whether ASR can attach reserved public IPs automatically.
 
 ## Proposed changes to the recovery procedure
 
@@ -140,4 +140,4 @@ A blank `AttachedTo` value identifies an unassociated address. Check its resourc
 
 ## Validation needed before adopting this design
 
-The application and marker recovered in the first run, and the public site worked once I configured the endpoint. Next, I want to repeat the drill and actual lab failover with both IP mappings prepared. I would check that ASR attaches each reserved IP and that my workstation reaches the correct marker before making any manual network changes.
+The application and marker recovered in the original run, and the public site worked after manual endpoint configuration. A follow-up drill would prepare both public-IP mappings before failover. I would check that ASR attaches each reserved IP and that my workstation reaches the correct marker before making any manual network changes.
