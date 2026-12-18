@@ -16,9 +16,9 @@ This project brings together my Azure Backup foundation lab and the longer Conto
 | Isolated recovery drill | Test failover completed; IIS was running, local HTTP returned **200**, and the original file and page marker were present. Test cleanup completed afterward. |
 | Recovery after a simulated outage | Stopped the East US VM, failed over to West US 2, configured the new public endpoint, and verified the site from my workstation. The recovered private IP was **10.20.1.4**. |
 | Recovery commit and monitoring | Committed the failover and queried the completed test, cleanup, failover, and commit jobs in Log Analytics. |
-| Replication cleanup | The final vault capture shows **No replicated items found**. The guide also preserves the remaining resource inventory and deletion procedure. |
+| Replication cleanup | The final vault capture shows **No replicated items found**. The cleanup guide covers the remaining resource inventory and deletion steps. |
 
-The first two rows belong to the introductory `az104-10-vm0` deployment. The completed website recovery belongs to the separate `VM1` deployment below. I did not use the introductory backup to restore the Contoso VM, and its in-progress capture does not establish a completed backup or restore.
+The first two rows are from the introductory `az104-10-vm0` lab, where the backup and replication setup were still in progress at the time of capture. The completed website recovery used the separate `VM1` deployment below and recovered through ASR, without restoring that introductory backup.
 
 ## Read the project
 
@@ -27,7 +27,7 @@ The first two rows belong to the introductory `az104-10-vm0` deployment. The com
 | [1. Backup foundations](docs/01-backup-foundations.md) | VM and vault deployment, retention settings, a backup policy, an on-demand job, diagnostics, and introductory regional replication. |
 | [2. Prepare the ASR workload](docs/02-asr-setup.md) | All nine setup exercises: networks, IIS, vault, cache, monitoring, replication, and readiness checks. |
 | [3. Test and recover the website](docs/03-test-and-recover.md) | The original drill and failover sequence, marker verification, manual endpoint configuration, commit, and the optional failback procedure. |
-| [4. Monitor and clean up](docs/04-monitoring-and-cleanup.md) | The observed job results, five original query purposes, storage archives, diagnostics troubleshooting, and the full teardown procedure. |
+| [4. Monitor and clean up](docs/04-monitoring-and-cleanup.md) | Job results, five monitoring queries, storage archives, diagnostics troubleshooting, and teardown. |
 | [5. Prepare a better next drill](docs/05-prepared-failover-review.md) | The later design review: reserve public IPs, prepare subnet security, verify ASR network assignments, and use queries that match the selected log format. |
 
 For a quick review, start with the results below and the [recovery walkthrough](docs/03-test-and-recover.md). For a repeat lab, follow the numbered guides and use the actual names from your own subscription.
@@ -38,9 +38,9 @@ The workload was a single Windows Server 2025 Datacenter: Azure Edition VM with 
 
 | Role | Azure network | WebSubnet | Workload identity |
 |---|---|---|---|
-| Source — East US | `VNet-EastUS` | `10.10.1.0/24` | VM1 at `10.10.1.4` |
-| Isolated test — West US 2 | `VNet-ASR-Test` | `10.30.1.0/24` | Temporary test copy; the original source stayed available |
-| Actual recovery — West US 2 | `VNet-WestUS2` | `10.20.1.0/24` | Recovered VM1 at `10.20.1.4` |
+| Source (East US) | `VNet-EastUS` | `10.10.1.0/24` | VM1 at `10.10.1.4` |
+| Isolated test (West US 2) | `VNet-ASR-Test` | `10.30.1.0/24` | Temporary test copy; the original source stayed available |
+| Actual recovery (West US 2) | `VNet-WestUS2` | `10.20.1.0/24` | Recovered VM1 at `10.20.1.4` |
 
 ```mermaid
 flowchart TD
@@ -51,7 +51,7 @@ flowchart TD
     D -->|Actual failover| R["VNet-WestUS2: 10.20.1.0/24"]
 ```
 
-The diagram shows the recovery path; the arrows are not VNet peering links. The vault coordinates the operations, while replica managed disks hold the replicated workload. The setup guide records the intended cache account and the final-selection check that remained in my original setup notes.
+The vault coordinates recovery, while replica managed disks hold the workload. The arrows show the replication and recovery path; these VNets were unpeered. My intended cache account is listed in the setup guide, although I did not record its final selection in the wizard.
 
 ## Recovery evidence
 
@@ -66,7 +66,7 @@ I wrote `ASR-LAB-20261210-180257` to `C:\ASR-Lab\ProductionData.txt` and to the 
 
 I then checked the new public IP from my workstation while the original East US VM remained deallocated. The guest hostname stayed `VM1`, so I used the Azure location, network, and source power state to identify which copy was serving the site.
 
-The selected actual-failover point was crash-consistent and covered the single replicated disk. The recovery-point capture showed no application-consistent point. Recovering this static IIS page and its marker demonstrates this workload's recovery; it does not establish database transaction consistency or a measured zero-data-loss cutover.
+The selected actual-failover point was crash-consistent and covered the single replicated disk. The recovery-point capture showed no application-consistent point. I checked the static IIS page and its marker. Database consistency and the amount of data lost at cutover would need separate tests.
 
 ### What the job durations mean
 
@@ -85,7 +85,7 @@ The selected actual-failover point was crash-consistent and covered the single r
 
 The recovery VM still needed a usable client path after it booted. I added the West US 2 public IP and checked HTTP access before committing. That experience led to the [prepared-failover review](docs/05-prepared-failover-review.md): create the recovery networking in advance, save the test and actual-failover assignments, then verify that ASR attaches them automatically in a fresh run.
 
-I also kept the original diagnostic configuration intact in the write-up. My run used `ASR-ResourceSpecific` for dedicated tables and `ASR-Legacy` for the six legacy categories. A later handout proposed one setting using `AzureDiagnostics`. Those configurations need different queries, and changing the documentation alone does not mean I reran the lab with the revised design.
+My run used `ASR-ResourceSpecific` for dedicated tables and `ASR-Legacy` for the six legacy categories. A later handout proposed a single setting using `AzureDiagnostics`. I included that option in the review with its matching query, but have not tried it in another run.
 
 ## Reusable commands
 
@@ -106,13 +106,11 @@ Example for a local PowerShell session on the recovered VM, after saving the hel
 
 Use the marker from your own run. Use `10.30.1.` for the test subnet. For portal Run Command, the [recovery guide](docs/03-test-and-recover.md) includes the original validation block without parameters. Local checks still need the separate portal region/source-state check and an external browser request.
 
-The screenshots record the original lab execution. The extracted scripts and added helper were reviewed while preparing this repository; they were not rerun against Azure during documentation, and the new helper has not been runtime-tested.
+The IIS and marker scripts contain the commands used in the lab. The combined validation helper has had a static review only and has not been runtime-tested. I have not rerun these files against Azure.
 
-## Source notes and scope
+## About the lab
 
-All seven written records are covered: the AZ-104 data-protection lab, my two ASR run records, the three reusable ASR handouts, and the later prepared-failover review. Repeated instructions are consolidated into the five guides. The lab scenario and commands build on Microsoft AZ-104 Lab 10 and The Logical Read's ASR handouts; the recorded results come from my December 9–10, 2026 lab work.
-
-Original screenshots are kept beside the relevant steps, including two additional recovery captures embedded in the run document. The banner is decorative artwork; the topology is a documentation diagram.
+The lab scenario and commands build on Microsoft AZ-104 Lab 10 and The Logical Read's ASR handouts. The results and screenshots are from my December 9–10, 2026 lab work; the prepared-failover page describes changes for a future run.
 
 This was a single-VM outage simulation. The run reached a committed recovery in West US 2. Reverse replication, failback, automatic public-IP attachment, DNS cutover, and the later prepared-network design remain separately described follow-up work. The last cleanup screenshot confirms removal of replicated items; full resource deletion is a separate check in the cleanup guide.
 

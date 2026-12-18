@@ -4,7 +4,7 @@
 
 I deployed a small IIS site on `VM1` in East US, then configured Azure Site Recovery to replicate the VM to West US 2. The website gave me something concrete to test after recovery: the server name, an original-region label, and a creation timestamp stored on the replicated disk. The later recovery exercise added a data marker to the file and website.
 
-This guide preserves the original setup and its recorded differences from the reusable handout. The source deployment reached **Healthy / Enabling protection** in the December 9 capture. The later readiness and recovery-point checks belong to the December 10 drill; I did not treat the initial green health label as proof that the VM was already ready to fail over.
+On December 9, the deployment showed **Healthy / Enabling protection**. I checked readiness and recovery points before the December 10 drill. The tables below show the settings I used and the alternatives suggested for repeating the lab.
 
 ## Environment and preparation
 
@@ -35,7 +35,7 @@ For outbound connectivity, the reusable handout uses a Standard public IP explic
 
 ## 2. Deploy VM1
 
-Create an Azure VM with the following settings. These distinguish the recorded deployment from choices supplied for a future repeat run.
+Create an Azure VM with the following settings. The table includes my deployed settings and the handout's suggested alternatives.
 
 | Setting | Recorded selection or repeat-run instruction |
 |---|---|
@@ -163,7 +163,7 @@ These categories use `AzureDiagnostics`. Open each saved setting to check the ex
 
 Leave **AllMetrics** clear for this ASR exercise. Microsoft states that the vault namespace's automatically collected metrics are for Azure Backup; ASR uses resource logs and its portal health/RPO views. Job records arrive after jobs complete, while `ASRReplicatedItems` receives a daily snapshot. Tables are created when records arrive, and some selected legacy categories may have no rows for this workload. An empty result alone is not a replication failure. These details are documented in the [ASR monitoring reference](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-site-recovery-reference).
 
-The later prepared-failover review proposes a different, single-setting design. That proposal is documented separately in [Prepared failover review](05-prepared-failover-review.md); it does not replace the two-setting configuration recorded here.
+The later prepared-failover review proposes a different, single-setting design. That alternative is in [Prepared failover review](05-prepared-failover-review.md). I used the two settings above for this run.
 
 ## 6. Enable replication for VM1
 
@@ -183,7 +183,7 @@ Review these settings before starting:
 | Automation account shown | `RSV-ASR-L-59j-asr-automationaccount` |
 | Replication group | Empty for this single-VM exercise |
 
-Use **View/edit storage configuration** to inspect the cache on the `VM1` row. The wizard initially offered a newly generated account. My setup notes identify `asrcacheln1209` as the intended selection and leave the final selected cache name as an item to confirm; the diagnostic-settings screenshot does not establish which account replication used.
+Use **View/edit storage configuration** to inspect the cache on the `VM1` row. The wizard initially offered a newly generated account. I intended to use `asrcacheln1209`, but did not record the final selection. Check the cache on this screen; the diagnostic-settings list only identifies the log archive.
 
 Inspect policy details to record actual recovery-point retention and the app-consistent frequency. A policy name alone is not a substitute for its settings. If the automation account appears as **(new)** with a validation message, use **Create** under that field and wait for the message to clear.
 
@@ -208,11 +208,11 @@ Before continuing, open the replicated item's details and check all of the follo
 
 ![Replication readiness warning after VM1 was powered back on](../images/05-asr-readiness-warning.webp)
 
-The later readiness screenshot shows error **153025**, explaining that `VM1` had been powered up after a shutdown and replication health would be recomputed. Its events also include **Cache storage account not reachable**. These are the messages present in the capture; they do not, by themselves, establish a specific storage-firewall or permissions root cause. Refresh the item, inspect the detailed event and its time, and verify cache reachability before using a recovery point.
+The later readiness screenshot shows error **153025**, explaining that `VM1` had been powered up after a shutdown and replication health would be recomputed. Its events also include **Cache storage account not reachable**. The screenshot did not include enough detail to tell whether storage networking or permissions caused the cache error. Refresh the item, inspect the detailed event and its time, and verify cache reachability before using a recovery point.
 
 ![Processed crash-consistent recovery points with no application-consistent point available](../images/06-crash-consistent-recovery-points.webp)
 
-The recovery-point capture later shows a latest crash-consistent point and five recent points roughly five minutes apart. **Latest app-consistent** is **Not available**. The drill must therefore describe the recovery point actually selected, rather than assume application consistency from the policy's name.
+The recovery-point capture later shows a latest crash-consistent point and five recent points roughly five minutes apart. **Latest app-consistent** is **Not available**. I used a crash-consistent point for the drill. Check the available point type as well as the policy name.
 
 ## Troubleshooting reference
 

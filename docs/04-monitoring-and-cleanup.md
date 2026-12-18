@@ -4,7 +4,7 @@
 
 I used the vault's job views while recovery was running, then checked the exported records in Log Analytics. That gave me a record of the test failover, test cleanup, actual failover, and commit. I also located the archived JSON in the diagnostic storage account.
 
-This page keeps the monitoring configuration used in the December 10 run. The later review proposes a different table mode; its query is included separately so I can choose the right one when repeating the lab.
+I used the configuration below on December 10. The later review proposes a different table mode, so I included its query separately.
 
 ## 1. Follow the logs from the vault to the destinations
 
@@ -52,7 +52,7 @@ The workspace and storage account are two destinations selected on the vault. Th
 
 Open **LAW-ASR-Lab → Logs**, switch to **KQL mode**, and confirm the query scope. In my portal session, I turned off Agent mode before using the query editor. Use the actual vault name if a repeat deployment has a student suffix.
 
-Run each query separately. These files preserve the original five query purposes in reusable form; they were checked against the documented schemas while preparing this repository. They were not rerun against a live Azure workspace during documentation. The recorded result for the December 10 jobs is shown below; the additional queries remain useful study references.
+Run each query separately. The job screenshot below shows my December 10 results; the other queries are available for further checks. I reviewed their fields against the documented schemas but have not rerun these files in a live workspace.
 
 The examples use rolling windows. To examine the original run later, replace the `ago(...)` filter with a fixed interval that covers December 10, 2026 UTC, and set the portal time picker to include it. For example:
 
@@ -120,7 +120,7 @@ ASRJobs
 | render barchart
 ```
 
-This keeps the original lab query. `count()` counts rows, so `Jobs` is a convenient label rather than a guarantee of distinct jobs in every export configuration. When a report needs one result per job, insert `| summarize arg_max(TimeGenerated, *) by JobUniqueId` after the filters and before the count. That retains the latest record for each job while allowing separate retry jobs to remain separate. Microsoft's [ASRJobs query example](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/asrjobs) uses this job-ID approach.
+This is the query used in the handout. `count()` counts rows, so `Jobs` is a convenient label rather than a guarantee of distinct jobs in every export configuration. When a report needs one result per job, insert `| summarize arg_max(TimeGenerated, *) by JobUniqueId` after the filters and before the count. That retains the latest record for each job while allowing separate retry jobs to remain separate. Microsoft's [ASRJobs query example](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/queries/asrjobs) uses this job-ID approach.
 
 ### Query 4: latest available replicated-item snapshot
 
@@ -156,7 +156,7 @@ This query shows which of the legacy categories produced records during the wind
 
 ## 4. Match an alternate query to the later design
 
-The [prepared failover review](05-prepared-failover-review.md) proposes one setting named `ASR-Diagnostics` with Azure diagnostics mode. That is a change from the two settings used above. It does not make the original `ASRJobs` query wrong for the original deployment.
+The [prepared failover review](05-prepared-failover-review.md) proposes one setting named `ASR-Diagnostics` with Azure diagnostics mode. Use it if the vault sends jobs to `AzureDiagnostics`; keep the `ASRJobs` query for the original resource-specific setup.
 
 For that alternate setup, use [06-azure-diagnostics-jobs-alternative.kql](../queries/06-azure-diagnostics-jobs-alternative.kql):
 
@@ -170,7 +170,7 @@ AzureDiagnostics
 | order by TimeGenerated desc
 ```
 
-Here the result column is `ResultType`, whereas the resource-specific query uses `Status`. This alternate is a reference for the proposed repeat run, not evidence that I migrated the December 10 logs or performed another recovery. Microsoft's [AzureDiagnostics examples for Site Recovery](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-log-analytics#query-site-recovery-jobs) show the corresponding legacy fields.
+Here the result column is `ResultType`, whereas the resource-specific query uses `Status`. I have not migrated the December 10 logs or tested this alternate layout in another recovery. Microsoft's [AzureDiagnostics examples for Site Recovery](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-log-analytics#query-site-recovery-jobs) show the corresponding legacy fields.
 
 ### When a query is empty or a table is unresolved
 
@@ -278,4 +278,4 @@ Stopping a VM is not complete cleanup: disks and other retained resources can re
 - Capture the final group and resource inventory after teardown, in addition to the empty replicated-items page.
 - Keep the chosen diagnostic table mode in the setup notes so the next query starts with the correct table and fields.
 
-These checks extend the evidence from this run. They do not change the recorded result: the four recovery operations completed, the recovered application and marker were verified, and the final capture showed the replicated item removed.
+In this run, the four recovery operations completed, the application and marker checks passed, and the final screenshot showed the replicated item removed. On the next run, I would add the timing and final resource-inventory checks above.

@@ -4,7 +4,7 @@
 
 The December 10 run recovered the IIS application and its data. It also exposed work that I had left until after the source was down: assigning the recovery public IP and making the HTTP path usable.
 
-This page records the later design review and the changes I would verify in another lab run. **It is a proposed revision, not a second completed recovery exercise.** The original result still includes manual endpoint setup after failover. Automatic attachment of the reserved test and recovery IPs remains a separate validation goal.
+These are the changes I plan to test in another run. I configured the endpoint manually during the first recovery; next I want to check whether ASR attaches both reserved IPs automatically.
 
 ## What changes in the revised procedure
 
@@ -102,13 +102,13 @@ AzureDiagnostics
 
 Use the actual vault name and selected workspace. For the December 10 run, a rolling `ago(24h)` filter eventually excludes the records; set both the query and time picker to the relevant retained interval. Check the table mode, selected categories, and ingestion status before treating an empty query as a failed recovery.
 
-The proposed revised handout described eight queries covering discovery, category coverage, job results, counts, replication statistics, recovery points, and events. The supplied review preserves the job-results example above, rather than full text for all eight queries. The complete original five-query set remains the reproducible reference in this repository.
+The proposed revised handout described eight queries covering discovery, category coverage, job results, counts, replication statistics, recovery points, and events. My review notes include the job-results example above. The five complete queries from the original exercise are in the monitoring guide.
 
 `ASRReplicatedItems` is the dedicated daily item snapshot table. `AzureSiteRecoveryReplicatedItems` is a different log category. Likewise, counts of raw diagnostic records are not automatically counts of distinct jobs. Microsoft documents the [ASR log categories and tables](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-site-recovery-reference) and [Log Analytics configuration](https://learn.microsoft.com/en-us/azure/site-recovery/monitor-log-analytics).
 
 ## Other settings called out in the review
 
-These are handout revisions to consider in a fresh environment. They do not change the recorded configuration of the original server.
+The revised handout also changes these defaults for a fresh deployment. My original server used the settings in the setup guide.
 
 | Setting | Original handout and later review |
 |---|---|
@@ -138,6 +138,6 @@ Get-AzNetworkSecurityGroup |
 
 A blank `AttachedTo` value identifies an unassociated address, not a deletion decision. Check its resource ID, owner, and purpose; it may be another workload's reserved standby endpoint. A name search containing only `ASR` can also miss `pip-VM1-Test`, so compare against the recorded inventory.
 
-## The next result worth proving
+## What I want to test next
 
-The original exercise already established that the application and marker recovered and that the public site worked after endpoint setup. The next useful proof would be a fresh drill followed by a lab failover where both reserved IPs attach through the saved ASR settings and the permitted workstation reaches the correct marker without manual attachment. Reviewing this design is useful study work; that additional result requires another execution.
+The application and marker recovered in the first run, and the public site worked once I configured the endpoint. Next, I want to repeat the drill and actual lab failover with both IP mappings prepared. I would check that ASR attaches each reserved IP and that my workstation reaches the correct marker before making any manual network changes.

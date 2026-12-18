@@ -4,9 +4,9 @@
 
 I recovered the Contoso IIS website in West US 2 after stopping its source VM in East US. The recovered server returned HTTP 200, and its data file and web page contained the same marker I had written before the outage. I then opened the site from my workstation and committed the failover.
 
-The sequence matters. I first ran an isolated test while the source stayed available, cleaned up that test, stopped the original VM, and performed the actual lab failover. I configured the recovery public endpoint after the failover. The later [prepared-failover review](05-prepared-failover-review.md) explains how I would move that network preparation ahead of the outage.
+I first ran an isolated test while the source stayed available, cleaned up that test, stopped the original VM, and performed the actual lab failover. I configured the recovery public endpoint after the failover. The later [prepared-failover review](05-prepared-failover-review.md) explains how I would move that network preparation ahead of the outage.
 
-This page combines my December 10, 2026 run record with the repeatable procedure from the supplied recovery handout. The lab scenario and baseline commands were adapted from The Logical Read's AZ-104 Handout 2, *Test, Recover, and Monitor*, exercises 1–8. The workload was one Windows/IIS server. Stopping that VM simulated a workload outage; it did not reproduce an Azure regional outage.
+I ran this exercise on December 10, 2026, following The Logical Read's AZ-104 Handout 2, *Test, Recover, and Monitor*, exercises 1–8. The workload was one Windows/IIS server. Stopping that VM simulated a workload outage; it did not reproduce an Azure regional outage.
 
 ## Know which copy you are checking
 
@@ -46,7 +46,7 @@ Write-Output $marker
 
 My marker was **`ASR-LAB-20261210-180257`**, written at **18:02:57 UTC**. The recovery-point view showed a processed point at **12:07:21 PM Central**, or **18:07:21 UTC**, after that write. I compared those times before choosing a point for the drill.
 
-A newer point is the selection checkpoint; recovering the exact marker is the validation. Waiting an arbitrary number of minutes does not establish either. The recovered marker demonstrates that this test write survived. It does not establish zero loss for every possible write near the outage.
+Choose a processed point newer than the marker, then check for that exact marker after recovery. The timestamp tells me which point to select; the recovered content confirms that the write survived. I did not measure other writes near the outage, so I cannot infer zero data loss from this check.
 
 ## 2. Run the isolated test failover
 
@@ -67,7 +67,7 @@ The accompanying handout includes an explicit outbound-connectivity procedure fo
 3. Associate the lab's `nsg-VM1-Test` with the test NIC and keep its default inbound rules. Inbound RDP or HTTP access is unnecessary for the original local validation procedure.
 4. Confirm the VM is running and its agent is ready. If results do not return, check DNS and outbound HTTPS connectivity.
 
-This procedure is part of the reusable guide; the retained test screenshot does not establish every supporting network resource that was created. Run Command uses the VM agent, and returning its results requires outbound access. A public IP is one possible lab method, rather than a universal Run Command prerequisite. See Microsoft's [Run Command requirements](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command).
+These are the steps for adding an outbound path on a repeat run. I did not capture the test VM's complete network setup. Run Command uses the VM agent, and returning its results requires outbound access. A public IP is one possible lab method, rather than a universal Run Command prerequisite. See Microsoft's [Run Command requirements](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/run-command).
 
 ### Check the service, file, page, and network
 
@@ -125,7 +125,7 @@ The recovery-point timestamp displayed **12:37:23 PM Central** in the portal. Co
 
 | Recovery-point choice | How to interpret it |
 |---|---|
-| Latest processed — used here | Starts from a point ASR has already processed; newer unprocessed changes may be absent |
+| Latest processed (used here) | Starts from a point ASR has already processed; newer unprocessed changes may be absent |
 | Latest | Processes data already received by ASR before selecting the recovery state; cannot recover writes that never reached ASR |
 | Latest app-consistent | Selects an available application-consistent point, which can be older; the captured lab view had no such point |
 
@@ -148,7 +148,7 @@ The original handout's recovery-network procedure was:
 3. Check the effective inbound rules. The original lab rule was `Allow-HTTP`, TCP destination port `80`, source `Any`, destination `Any`, source ports `*`, action `Allow`, and priority `300` or another unused priority. RDP was not required.
 4. Confirm the VM is running and its agent is ready, then run the validation below.
 
-The later revision restricts HTTP to the workstation's public IPv4 `/32`, applies the NSG at the subnet, and preconfigures the public-IP mappings. Those changes are recorded separately in [prepared failover](05-prepared-failover-review.md); they are not presented as settings already used in this run.
+The later revision restricts HTTP to the workstation's public IPv4 `/32`, applies the NSG at the subnet, and preconfigures the public-IP mappings. Those are planned changes for another run, covered in [prepared failover](05-prepared-failover-review.md).
 
 ```powershell
 hostname
@@ -168,7 +168,7 @@ Get-NetIPAddress -AddressFamily IPv4 |
 
 *Recorded result: the recovered guest had IIS running, returned HTTP `200`, retained `ASR-LAB-20261210-180257` in both places, and reported the recovery-network private IP.*
 
-I then browsed to `http://<recovery-public-IP>` from my workstation and saw the same Contoso page and marker. The Azure VM list showed the West US 2 instance running while the East US instance was deallocated. That external browser check is recorded in my lab notes; the local Run Command output above verifies the server side.
+I then browsed to `http://<recovery-public-IP>` from my workstation and saw the same Contoso page and marker. The Azure VM list showed the West US 2 instance running while the East US instance was deallocated. I kept the external browser result in my notes. The screenshot above shows the local server checks.
 
 ### Why both HTTP checks matter
 
@@ -193,13 +193,13 @@ The original `ASRJobs` records show these completed operations:
 
 The timestamp column is the log record's `TimeGenerated`; the duration comes from `DurationMs`. A stage timestamp in the portal and the log record's timestamp are different fields. I used the recorded duration instead of subtracting unrelated displayed times.
 
-**148 seconds measures the ASR failover job.** Public-endpoint setup and the workstation check happened afterward. An end-to-end outage measurement would also need the last successful client request before shutdown and the first successful client request after recovery. That interval was not captured, so this project does not claim a 148-second application RTO.
+**148 seconds measures the ASR failover job.** Public-endpoint setup and the workstation check happened afterward. An end-to-end outage measurement would also need the last successful client request before shutdown and the first successful client request after recovery. I did not capture that interval, so the total application downtime is unknown.
 
-The [monitoring guide](04-monitoring-and-cleanup.md) retains the archive inspection, all five original KQL queries, and the job-history evidence.
+The [monitoring guide](04-monitoring-and-cleanup.md) covers the archive, five KQL queries, and job-history screenshot.
 
 ## Optional continuation: reprotect and fail back
 
-This extension was included in the handout; it is not a completed result of the recorded run. The documented run reached committed recovery in West US 2 and then moved toward lab teardown.
+I stopped after committing recovery in West US 2 and moved on to cleanup. The reprotection and failback steps below are an optional continuation from the handout, beyond this run.
 
 To continue a repeat lab:
 
@@ -214,6 +214,6 @@ Microsoft's [Azure VM failback tutorial](https://learn.microsoft.com/en-us/azure
 
 ## What I took from the exercise
 
-The strongest check was finding the exact pre-outage marker through a client request while the original server was stopped. A healthy replication icon, a running VM, and a successful local request each answered part of the recovery question. I needed all of them, plus the client path and the completed job records, to describe what had actually recovered.
+Seeing the original marker from my workstation while the source VM was stopped gave me confidence that I was using the recovered copy. I checked the service, private IP, local response, public endpoint, and job results together before committing.
 
 The main improvement was also clear: prepare and test the recovery endpoint before taking the source offline. That is the focus of the [next design review](05-prepared-failover-review.md).

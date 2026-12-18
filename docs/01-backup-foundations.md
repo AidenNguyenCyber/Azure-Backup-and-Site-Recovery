@@ -2,7 +2,7 @@
 
 [Back to the project](../README.md) · [Continue to the Contoso ASR setup](02-asr-setup.md)
 
-I started with the AZ-104 data protection lab to learn what Azure reports while a VM backup and a replication setup are running. I protected `az104-10-vm0`, started an on-demand backup, and enabled replication to a second region. The useful part was following the individual stages: the snapshot completed before the data transfer to the vault, and a healthy replication indicator appeared while protection was still being enabled.
+I started with the AZ-104 data protection lab to learn what Azure reports while a VM backup and a replication setup are running. I protected `az104-10-vm0`, started an on-demand backup, and enabled replication to a second region. I followed each stage as it ran. The snapshot completed before the transfer to the vault, and replication showed a healthy indicator while protection was still being enabled.
 
 This was a separate deployment from the Contoso `VM1` recovery exercise in the rest of this repository. The two screenshots here show work in progress. They do not record a completed backup, a restore, or a finished recovery drill for `az104-10-vm0`.
 
@@ -29,7 +29,7 @@ The exercises cover both services because they address different recovery needs.
 | Source/target regions in the instructions | Central US / West US |
 | Active location in my replication screenshot | East US |
 
-The source instructions use Central US, but the recorded replicated item lists East US. I kept that difference visible instead of changing either record. For a repeat run, use the VM's actual region when creating its backup vault and check the target region in the replication wizard. The East US → West US 2 Contoso deployment starts in the [next guide](02-asr-setup.md).
+The source instructions use Central US, but the recorded replicated item lists East US. The region differs between the instructions and my run. For a repeat run, use the VM's actual region when creating its backup vault and check the target region in the replication wizard. The East US → West US 2 Contoso deployment starts in the [next guide](02-asr-setup.md).
 
 ## 1. Deploy the lab VM
 
@@ -91,7 +91,7 @@ Return to the **vault**, open **Monitoring → Diagnostic settings**, and add a 
 - Azure Site Recovery Jobs
 - Azure Site Recovery Events
 
-Choose **Archive to a storage account**, select the account, and save. The setting's name is the original lab name; the notes preserve the selected log categories and do not establish an additional metrics selection.
+Choose **Archive to a storage account**, select the account, and save. The lab called the setting Logs and Metrics to storage, but my notes only list the log categories above. An additional metrics selection is not shown.
 
 I also kept the navigation correction from the lab: if the page says **Diagnostic settings (classic)** and its header is the storage account, reopen the Recovery Services vault from the portal search. The vault produces these resource logs; the storage account is their destination. For a regional resource, its diagnostic storage destination must be in the same region, as described in [Azure Monitor diagnostic settings](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings).
 
@@ -110,7 +110,7 @@ Open `az104-rsv-region1` → **Monitoring → Backup Jobs**. Find the **Backup**
 
 This capture demonstrates that the snapshot stage succeeded and the transfer stage had started. It does not establish that the whole job completed. The elapsed transfer time is also not its final duration.
 
-For a repeat run, refresh this job until the overall status becomes **Completed**, then inspect the available recovery point. A restore test would be a further exercise: select a suitable recovery point, restore the intended data or VM, and validate the recovered contents. I have not presented either of those later checks as evidence from this capture.
+For a repeat run, refresh this job until the overall status becomes **Completed**, then inspect the available recovery point. A restore test would be a further exercise: select a suitable recovery point, restore the intended data or VM, and validate the recovered contents. I did not capture those later checks in this lab.
 
 ## 6. Start replication to the secondary region
 
@@ -135,6 +135,6 @@ The health and status columns answer different questions. I could see that Azure
 
 ## What I took into the next exercise
 
-The foundation lab taught me to follow the operation behind the status label. I saw the backup snapshot finish, the vault transfer continue, and replication begin. The next exercise carries the recovery process further: a separate Contoso IIS VM is replicated, tested on an isolated network, failed over to another region, and checked at both the guest and application levels.
+I learned to check the individual job stages along with the overall status. The snapshot had finished, but the vault transfer and replication setup were still in progress. The next exercise carries the recovery process further: a separate Contoso IIS VM is replicated, tested on an isolated network, failed over to another region, and checked at both the guest and application levels.
 
 [Continue to the Contoso ASR setup](02-asr-setup.md).
